@@ -27,7 +27,7 @@ adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null || true
 adb shell cat /sdcard/window_dump.xml > /tmp/window_dump.xml || true
 adb exec-out screencap -p > /tmp/fs-screen.png || true
 
-adb shell input tap 300 650
+adb shell input tap 200 686
 sleep 4
 adb exec-out screencap -p > /tmp/fs-screen-sub.png || true
 
