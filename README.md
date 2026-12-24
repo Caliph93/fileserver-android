@@ -44,7 +44,7 @@
 
 - Android Gradle Plugin `8.7.3`، Gradle `8.9`، JDK 17
 - Chaquopy `17.2.0` با Python `3.12`
-- `minSdk 24`، `targetSdk 35`، `compileSdk 35`
+- `minSdk 24`، `targetSdk 33`، `compileSdk 35`
 - ABI: `arm64-v8a`
 - کد پایتون: `app/src/main/python/fileserver.py` و پل اندرویدی `app/src/main/python/android_bridge.py`
 - کد جاوا: `app/src/main/java/com/caliph/fileserver/`
