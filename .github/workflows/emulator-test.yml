@@ -45,4 +45,4 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            sh .github/scripts/emulator-smoke.sh
+            bash .github/scripts/emulator-smoke.sh
