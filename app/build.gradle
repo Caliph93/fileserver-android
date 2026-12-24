@@ -13,8 +13,8 @@ android {
         applicationId 'com.caliph.fileserver'
         minSdk 24
         targetSdk 33
-        versionCode 5
-        versionName '1.0.4'
+        versionCode 6
+        versionName '1.0.5'
 
         ndk {
             abiFilters targetAbi
@@ -27,9 +27,9 @@ android {
             storePassword 'fileserver'
             keyAlias 'fileserver'
             keyPassword 'fileserver'
-            enableV1Signing true
+            enableV1Signing false
             enableV2Signing true
-            enableV3Signing true
+            enableV3Signing false
         }
     }
 
