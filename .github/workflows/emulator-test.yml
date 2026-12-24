@@ -45,10 +45,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            set -e
-            APK=app/build/outputs/apk/release/app-release.apk
             adb wait-for-device
-            timeout 180 adb install -r "$APK"
+            timeout 180 adb install -r app/build/outputs/apk/release/app-release.apk
             adb shell pm path com.caliph.fileserver
             adb shell appops set com.caliph.fileserver MANAGE_EXTERNAL_STORAGE allow
             adb shell pm grant com.caliph.fileserver android.permission.POST_NOTIFICATIONS
