@@ -147,6 +147,11 @@ public class FileServerService extends Service {
         }
     }
 
+    @Override
+    public void onTimeout(int startId, int fgsType) {
+        stopServer();
+    }
+
     private void stopServer() {
         stopping = true;
         new Thread(() -> {
