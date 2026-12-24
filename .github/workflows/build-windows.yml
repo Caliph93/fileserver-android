@@ -1,0 +1,90 @@
+name: Build Windows Setup
+
+on:
+  push:
+    paths:
+      - 'windows/**'
+      - '.github/workflows/build-windows.yml'
+    tags:
+      - 'win-v*'
+  pull_request:
+    paths:
+      - 'windows/**'
+      - '.github/workflows/build-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: windows/requirements-build.txt
+
+      - name: Install build dependencies
+        run: python -m pip install -r requirements-build.txt
+
+      - name: Run core tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build background receiver
+        run: pyinstaller --noconfirm --clean FileServerPC.spec
+
+      - name: Locate or install Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          if (!(Test-Path $iscc)) { throw "ISCC.exe not found" }
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $version = "0.0.0"
+          if ($env:GITHUB_REF -like 'refs/tags/win-v*') {
+            $version = $env:GITHUB_REF_NAME.Substring(6)
+          }
+          & $env:ISCC "/DAppVersion=$version" "installer\FileServerPC.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+          $setup = "dist-installer\FileServerPC-Setup-$version.exe"
+          if (!(Test-Path $setup)) { throw "Missing installer: $setup" }
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          $name = Split-Path $setup -Leaf
+          "$hash  $name" | Out-File -FilePath "dist-installer\SHA256SUMS.txt" -Encoding ascii
+          "SETUP_PATH=$setup" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "SETUP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "SETUP_NAME=$name" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FileServerPC-Setup
+          path: |
+            windows/dist-installer/*.exe
+            windows/dist-installer/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish release for win-v tag
+        if: startsWith(github.ref, 'refs/tags/win-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: File Server PC ${{ env.SETUP_VERSION }}
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            windows/dist-installer/FileServerPC-Setup-${{ env.SETUP_VERSION }}.exe
+            windows/dist-installer/SHA256SUMS.txt

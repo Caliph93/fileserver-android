@@ -5,6 +5,7 @@ local.properties
 .idea/
 *.iml
 dist/
+windows/dist-installer/
 __pycache__/
 *.pyc
 .DS_Store

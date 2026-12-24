@@ -1,0 +1,5 @@
+APP_NAME = "FileServerPC"
+DISPLAY_NAME = "File Server PC Receiver"
+VERSION = "1.0.0"
+RECEIVER_PORT = 8765
+PHONE_PORT = 8000
