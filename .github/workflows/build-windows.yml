@@ -81,7 +81,8 @@ jobs:
         run: |
           $version = "0.0.0"
           if ($env:GITHUB_REF -like 'refs/tags/win-v*') {
-            $version = $env:GITHUB_REF_NAME.Substring(6)
+            $version = $env:GITHUB_REF_NAME -replace '^win-v', ''
+            if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid win-v tag version: $version" }
           }
           & $env:ISCC "/DAppVersion=$version" "installer\FileServerPC.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
