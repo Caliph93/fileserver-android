@@ -390,6 +390,9 @@ def is_hidden_path(full_path, name):
         else: return name.startswith(".")
     except Exception: return name.startswith(".")
 
+def is_upload_temp_name(name):
+    return ".~up_" in name and name.endswith(".part")
+
 def get_ui_state_from_query(query_str):
     params = parse_qs(query_str or "", keep_blank_values=False)
     def norm_bool(v, default=False):
@@ -1046,6 +1049,7 @@ def list_directory(path, rel_path="/", ui=None):
             except Exception: mtime, size = 0, 0
             name = entry.name
             fullp = os.path.join(path, name)
+            if is_upload_temp_name(name): continue
             if not show_hidden and is_hidden_path(fullp, name): continue
             entries.append((name, entry.is_dir(), mtime, size))
     except PermissionError:
@@ -1312,7 +1316,12 @@ function applyUI(){
   if(ob) ob.classList.toggle("order-asc", order==="asc");
 }
 
-function toggleHidden(){ const cur=getCookie("fs_hidden")||"0"; setCookie("fs_hidden", (cur==="1"?"0":"1"), 365); location.reload(); }
+function toggleHidden(){
+  const cur=getCookie("fs_hidden")||"0";
+  setCookie("fs_hidden", (cur==="1"?"0":"1"), 365);
+  applyUI();
+  refreshCurrentList();
+}
 function openSettings(){ const d=document.getElementById("settingsDlg"); if(d) d.style.display="flex"; }
 function closeSettings(){ const d=document.getElementById("settingsDlg"); if(d) d.style.display="none"; }
 function skipCancelConfirm(){
@@ -1350,12 +1359,17 @@ async function confirmCancel(msg){
   if(skipCancelConfirm()) return true;
   return await askConfirm(msg || "Cancel this process?", "Cancel process?");
 }
-function setSort(k){ setCookie("fs_sort", k, 365); location.reload(); }
+function setSort(k){
+  setCookie("fs_sort", k, 365);
+  applyUI();
+  refreshCurrentList();
+}
 function toggleOrder(){
   const cur = getCookie("fs_order") || "desc";
   const nxt = (cur === "asc" ? "desc" : "asc");
   setCookie("fs_order", nxt, 365);
-  location.reload();
+  applyUI();
+  refreshCurrentList();
 }
 
 async function copyLink(aHref) {
@@ -1973,20 +1987,39 @@ function isInternalLink(a) {
   return true;
 }
 
-async function navigateInternal(url) {
+let _navSeq = 0;
+function refreshCurrentList(){
+  return navigateInternal(location.pathname + location.search, { push: false });
+}
+async function navigateInternal(url, opts) {
+  opts = opts || {};
+  const seq = ++_navSeq;
   try {
-    const resp = await fetch(url, { method: "GET" });
-    if (!resp.ok) { showToast("Load failed"); return; }
+    const resp = await fetch(url, { method: "GET", cache: "no-store", credentials: "same-origin" });
+    if (seq !== _navSeq) return false;
+    if (!resp.ok) { showToast("Load failed"); return false; }
     const html = await resp.text();
+    if (seq !== _navSeq) return false;
     const tmp = document.createElement("div");
     tmp.innerHTML = html;
     const newRoot = tmp.querySelector("#list-root");
     const curRoot = document.getElementById("list-root");
-    if (newRoot && curRoot) curRoot.outerHTML = newRoot.outerHTML;
+    if (!newRoot || !curRoot) { showToast("Load failed"); return false; }
+    curRoot.outerHTML = newRoot.outerHTML;
     refreshCurrentFiles();
-    history.pushState(null, "", url);
+    if (opts.push !== false) {
+      const next = new URL(url, window.location.href);
+      const target = next.pathname + next.search;
+      if (target !== location.pathname + location.search) {
+        history.pushState(null, "", target);
+      }
+    }
     applyUI();
-  } catch (e) { showToast("Load error"); }
+    return true;
+  } catch (e) {
+    if (seq === _navSeq) showToast("Load error");
+    return false;
+  }
 }
 
 document.addEventListener("click", function(e){
@@ -1999,7 +2032,7 @@ document.addEventListener("click", function(e){
   e.preventDefault();
   navigateInternal(href);
 });
-window.addEventListener("popstate", function(e){ navigateInternal(location.pathname + location.search); });
+window.addEventListener("popstate", function(e){ refreshCurrentList(); });
 
 // Reveal full file name: hover title (desktop) + long-press (touch) + right-click
 (function(){
@@ -2046,6 +2079,7 @@ document.addEventListener("DOMContentLoaded", function(){
   uploadInput.addEventListener("change", async function(ev){
     const picked = Array.from(ev.target.files || []);
     if (!picked.length) return;
+    const rel = getCurrentRelPath();
     const existing = Array.isArray(window.currentFiles) ? window.currentFiles : [];
     const uploading = window.uploadingNames || new Set();
     const finalItems = [];
@@ -2061,7 +2095,6 @@ document.addEventListener("DOMContentLoaded", function(){
       finalItems.push({ file: f, remoteName: name });
     }
     if (!finalItems.length) return;
-    const rel = getCurrentRelPath();
     uploadInput.value = "";
     finalItems.forEach(function(obj){ enqueueUploadFile(obj, rel); });
   });
