@@ -61,10 +61,10 @@ begin
   Exec(
     'powershell.exe',
     '-NoProfile -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process | Where-Object { ($_.Name -eq ''FileServerPC.exe'') -or (($_.Name -eq ''python.exe'' -or $_.Name -eq ''pythonw.exe'') -and ($_.CommandLine -match ''pc ba srt\.py'')) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"',
-    '', SW_HIDE, ewWaitUntilTerminate, ResultCode);
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec(
     '{sys}\netsh.exe',
     'advfirewall firewall delete rule name="{#FirewallRuleName}"',
-    '', SW_HIDE, ewWaitUntilTerminate, ResultCode);
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Result := '';
 end;
