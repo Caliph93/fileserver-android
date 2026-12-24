@@ -1158,6 +1158,9 @@ li:hover{background:var(--hover-row)}
 li:focus-within{background:var(--hover-row)}
 .name{flex:1;min-width:0;display:flex;align-items:center;overflow:hidden}
 .name a{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#list-root .name a.fs-back-btn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 13px 0 10px;border:1px solid var(--border);border-radius:8px;background:var(--btn-bg);color:var(--text);font-weight:600;font-size:0.9em;line-height:1;text-decoration:none;overflow:visible;text-overflow:clip;transition:background .12s ease,border-color .12s ease,color .12s ease}
+#list-root .name a.fs-back-btn:hover{background:var(--btn-hover);border-color:var(--link);color:var(--link);text-decoration:none}
+#list-root .name a.fs-back-btn svg{width:18px;height:18px;color:var(--link);flex:0 0 auto;display:block}
 .meta{color:var(--muted);font-size:0.78em;white-space:nowrap;flex:0 0 auto;min-width:0;text-align:center;padding:1px 7px;border:1px solid var(--border);border-radius:6px;background:var(--btn-bg)}
 .meta:empty{display:none}
 .actions{display:inline-flex;gap:6px;align-items:center;flex:0 0 auto}
@@ -2166,10 +2169,11 @@ document.addEventListener("DOMContentLoaded", function(){
 </div>
 
 <div id="list-root" data-files='__FILELIST__' data-base="__BASEURL__">
-  <div class="header"><h2>📂 Index of __REL__</h2></div>
+  <div class="header"><h2>📂 __DISPLAY_REL__</h2></div>
   <ul>
 """
 
+    display_rel = rel_path.lstrip("/") or "/"
     head = (head
             .replace("__EYE__", eye_off_class)
             .replace("__SNAME__", sort_name_active)
@@ -2178,6 +2182,7 @@ document.addEventListener("DOMContentLoaded", function(){
             .replace("__STYPE__", sort_type_active)
             .replace("__ORDERCLS__", order_cls)
             .replace("__REL__", rel_path)
+            .replace("__DISPLAY_REL__", html.escape(display_rel))
             .replace("__SERVERINFO__", serverinfo_html)
             .replace("__BASEURL__", base_url)
             .replace("__ICONCSS__", _ICON_CSS)
@@ -2194,7 +2199,9 @@ document.addEventListener("DOMContentLoaded", function(){
                 parent += "/"
             items.append(
                 '<li class="dir"><div class="name">'
-                f'<a href="{quote(parent)}{qs_suffix}">⬅️ ..</a>'
+                f'<a class="fs-back-btn" href="{quote(parent)}{qs_suffix}" title="Back to parent folder" aria-label="Back to parent folder">'
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>'
+                '<span>Back</span></a>'
                 '</div><div class="meta"></div></li>'
             )
     except Exception:

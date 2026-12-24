@@ -68,9 +68,6 @@ public class MainActivity extends AppCompatActivity {
                         .fs-exit-btn { flex: 0 0 42px; width: 42px; min-width: 42px; height: auto; padding: 0; margin: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: var(--danger); }
                         .fs-exit-btn:hover { color: var(--danger); background: rgba(255, 77, 77, 0.12); border-color: var(--danger); }
                         .fs-exit-btn svg { width: 18px; height: 18px; display: block; }
-                        #list-root .name a.fs-back-btn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 13px 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--btn-bg); color: var(--text); font-weight: 600; font-size: 0.9em; line-height: 1; text-decoration: none; overflow: visible; text-overflow: clip; transition: background .12s ease, border-color .12s ease, color .12s ease; }
-                        #list-root .name a.fs-back-btn:hover { background: var(--btn-hover); border-color: var(--link); color: var(--link); text-decoration: none; }
-                        #list-root .name a.fs-back-btn svg { width: 18px; height: 18px; color: var(--link); flex: 0 0 auto; display: block; }
                     `;
                     document.head.appendChild(style);
                 }
@@ -92,28 +89,6 @@ public class MainActivity extends AppCompatActivity {
                         if (window.FileServerApp) window.FileServerApp.exitApp();
                     });
                     row.appendChild(btn);
-                }
-
-                var heading = document.querySelector('#list-root .header h2');
-                if (heading && document.body) {
-                    var rel = document.body.getAttribute('data-rel') || '';
-                    while (rel.charAt(0) === '/') rel = rel.slice(1);
-                    heading.textContent = '📂 ' + (rel || '/');
-                }
-
-                var back = null;
-                var links = document.querySelectorAll('#list-root ul > li.dir a');
-                for (var i = 0; i < links.length; i++) {
-                    if (links[i].textContent.indexOf('⬅️') !== -1) {
-                        back = links[i];
-                        break;
-                    }
-                }
-                if (back && !back.classList.contains('fs-back-btn')) {
-                    back.classList.add('fs-back-btn');
-                    back.title = 'Back to parent folder';
-                    back.setAttribute('aria-label', 'Back to parent folder');
-                    back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg><span>Back</span>';
                 }
             })();
             """;
