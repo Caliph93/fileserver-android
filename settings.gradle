@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = 'FileServer'
-include ':app'
+include ':app', ':diag'
