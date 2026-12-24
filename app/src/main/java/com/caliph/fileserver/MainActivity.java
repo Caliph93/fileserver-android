@@ -44,6 +44,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.lifecycle.Lifecycle;
 
 import com.google.android.material.button.MaterialButton;
 
@@ -140,6 +141,9 @@ public class MainActivity extends AppCompatActivity {
         notificationPermissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 granted -> {
+                    if (hasStoragePermission()) {
+                        startServerIfNeeded();
+                    }
                 }
         );
     }
@@ -349,7 +353,10 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (ServerStatus.state == ServerStatus.STATE_IDLE) {
-            startServerIfNeeded();
+            showStartingOverlay();
+            if (!requestNotificationPermissionIfNeeded()) {
+                startServerIfNeeded();
+            }
         } else {
             applyState(ServerStatus.state);
         }
@@ -483,7 +490,6 @@ public class MainActivity extends AppCompatActivity {
             pageProgress.setProgress(0);
             webView.loadUrl(url);
         }
-        maybeRequestNotificationPermission();
     }
 
     private void showStartingOverlay() {
@@ -608,22 +614,27 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void maybeRequestNotificationPermission() {
+    private boolean requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            return;
+            return false;
         }
         if (ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.POST_NOTIFICATIONS
         ) == PackageManager.PERMISSION_GRANTED) {
-            return;
+            return false;
         }
 
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         if (prefs.getBoolean(KEY_ASKED_NOTIFICATION, false)) {
-            return;
+            return false;
         }
+        if (!getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) {
+            return false;
+        }
+
         prefs.edit().putBoolean(KEY_ASKED_NOTIFICATION, true).apply();
         notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+        return true;
     }
 }
