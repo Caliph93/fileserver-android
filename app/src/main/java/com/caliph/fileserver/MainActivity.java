@@ -56,29 +56,65 @@ public class MainActivity extends AppCompatActivity {
     private static final String PREFS = "ui_prefs";
     private static final String KEY_ASKED_NOTIFICATION = "asked_notification";
 
-    private static final String EXIT_BUTTON_JS = """
+    private static final String PAGE_ENHANCE_JS = """
             (function () {
+                var style = document.getElementById('fsEnhanceStyle');
+                if (!style) {
+                    style = document.createElement('style');
+                    style.id = 'fsEnhanceStyle';
+                    style.textContent = `
+                        .fs-server-row { display: flex; align-items: stretch; gap: 8px; margin: 0 0 8px 0; }
+                        .fs-server-row .serverinfo { flex: 1 1 auto; min-width: 0; margin: 0; }
+                        .fs-exit-btn { flex: 0 0 42px; width: 42px; min-width: 42px; height: auto; padding: 0; margin: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: var(--danger); }
+                        .fs-exit-btn:hover { color: var(--danger); background: rgba(255, 77, 77, 0.12); border-color: var(--danger); }
+                        .fs-exit-btn svg { width: 18px; height: 18px; display: block; }
+                        #list-root .name a.fs-back-btn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 13px 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--btn-bg); color: var(--text); font-weight: 600; font-size: 0.9em; line-height: 1; text-decoration: none; overflow: visible; text-overflow: clip; transition: background .12s ease, border-color .12s ease, color .12s ease; }
+                        #list-root .name a.fs-back-btn:hover { background: var(--btn-hover); border-color: var(--link); color: var(--link); text-decoration: none; }
+                        #list-root .name a.fs-back-btn svg { width: 18px; height: 18px; color: var(--link); flex: 0 0 auto; display: block; }
+                    `;
+                    document.head.appendChild(style);
+                }
+
                 var box = document.querySelector('.serverinfo');
-                if (!box || document.getElementById('exitServerBtn') || !window.FileServerApp) return;
-                var style = document.createElement('style');
-                style.textContent = `
-                    .serverinfo { position: relative; padding-right: 52px; min-height: 48px; box-sizing: border-box; }
-                    .fs-exit-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 34px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--danger); }
-                    .fs-exit-btn:hover { color: var(--danger); background: rgba(255, 77, 77, 0.12); border-color: var(--danger); }
-                    .fs-exit-btn svg { width: 18px; height: 18px; display: block; }
-                `;
-                document.head.appendChild(style);
-                var btn = document.createElement('button');
-                btn.id = 'exitServerBtn';
-                btn.type = 'button';
-                btn.className = 'btn small icon-btn fs-exit-btn';
-                btn.title = 'Exit';
-                btn.setAttribute('aria-label', 'Exit');
-                btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/></svg>';
-                btn.addEventListener('click', function () {
-                    if (window.FileServerApp) window.FileServerApp.exitApp();
-                });
-                box.appendChild(btn);
+                if (box && !box.closest('.fs-server-row') && window.FileServerApp) {
+                    var row = document.createElement('div');
+                    row.className = 'fs-server-row';
+                    box.parentNode.insertBefore(row, box);
+                    row.appendChild(box);
+                    var btn = document.createElement('button');
+                    btn.id = 'exitServerBtn';
+                    btn.type = 'button';
+                    btn.className = 'btn small icon-btn fs-exit-btn';
+                    btn.title = 'Exit';
+                    btn.setAttribute('aria-label', 'Exit');
+                    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/></svg>';
+                    btn.addEventListener('click', function () {
+                        if (window.FileServerApp) window.FileServerApp.exitApp();
+                    });
+                    row.appendChild(btn);
+                }
+
+                var heading = document.querySelector('#list-root .header h2');
+                if (heading && document.body) {
+                    var rel = document.body.getAttribute('data-rel') || '';
+                    while (rel.charAt(0) === '/') rel = rel.slice(1);
+                    heading.textContent = '📂 ' + (rel || '/');
+                }
+
+                var back = null;
+                var links = document.querySelectorAll('#list-root ul > li.dir a');
+                for (var i = 0; i < links.length; i++) {
+                    if (links[i].textContent.indexOf('⬅️') !== -1) {
+                        back = links[i];
+                        break;
+                    }
+                }
+                if (back && !back.classList.contains('fs-back-btn')) {
+                    back.classList.add('fs-back-btn');
+                    back.title = 'Back to parent folder';
+                    back.setAttribute('aria-label', 'Back to parent folder');
+                    back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg><span>Back</span>';
+                }
             })();
             """;
 
@@ -229,7 +265,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 pageProgress.setVisibility(View.GONE);
-                view.evaluateJavascript(EXIT_BUTTON_JS, null);
+                view.evaluateJavascript(PAGE_ENHANCE_JS, null);
             }
 
             @Override

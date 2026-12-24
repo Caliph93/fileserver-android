@@ -26,6 +26,11 @@ done
 adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null || true
 adb shell cat /sdcard/window_dump.xml > /tmp/window_dump.xml || true
 adb exec-out screencap -p > /tmp/fs-screen.png || true
+
+adb shell input tap 300 650
+sleep 4
+adb exec-out screencap -p > /tmp/fs-screen-sub.png || true
+
 grep -o '<node[^>]*>' /tmp/window_dump.xml | grep -iE 'Exit|WebView|serverinfo' | head -20 || true
 BOUNDS=$(python3 - <<'PY'
 import re
@@ -42,7 +47,7 @@ for pattern in patterns:
         print((x1 + x2) // 2, (y1 + y2) // 2)
         break
 else:
-    print('978 180')
+    print('990 230')
 PY
 )
 read -r X Y <<< "$BOUNDS"

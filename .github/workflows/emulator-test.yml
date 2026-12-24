@@ -54,6 +54,7 @@ jobs:
           name: emulator-smoke-debug
           path: |
             /tmp/fs-screen.png
+            /tmp/fs-screen-sub.png
             /tmp/fs-screen-after.png
             /tmp/window_dump.xml
           if-no-files-found: ignore
