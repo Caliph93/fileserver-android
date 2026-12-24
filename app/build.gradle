@@ -3,6 +3,8 @@ plugins {
     id 'com.chaquo.python'
 }
 
+def targetAbi = project.findProperty('targetAbi') ?: 'arm64-v8a'
+
 android {
     namespace 'com.caliph.fileserver'
     compileSdk 35
@@ -15,7 +17,7 @@ android {
         versionName '1.0.1'
 
         ndk {
-            abiFilters 'arm64-v8a'
+            abiFilters targetAbi
         }
     }
 
