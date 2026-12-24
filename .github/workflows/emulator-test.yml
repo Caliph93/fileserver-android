@@ -45,14 +45,4 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            adb wait-for-device
-            timeout 180 adb install -r app/build/outputs/apk/release/app-release.apk
-            adb shell pm path com.caliph.fileserver
-            adb shell appops set com.caliph.fileserver MANAGE_EXTERNAL_STORAGE allow
-            adb shell pm grant com.caliph.fileserver android.permission.POST_NOTIFICATIONS
-            adb shell am start -W -n com.caliph.fileserver/.MainActivity
-            sleep 25
-            adb shell pidof com.caliph.fileserver
-            adb forward tcp:8000 tcp:8000
-            curl -sS -o /dev/null -w 'HTTP %{http_code}\n' --max-time 20 http://127.0.0.1:8000/
-            adb logcat -d -t 600 | grep -E 'AndroidRuntime|FATAL EXCEPTION|Chaquopy|fileserver|FileServer' | tail -80 || true
+            sh .github/scripts/emulator-smoke.sh

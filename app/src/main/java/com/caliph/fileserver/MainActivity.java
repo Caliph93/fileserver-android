@@ -56,6 +56,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_ASKED_NOTIFICATION = "asked_notification";
 
     private WebView webView;
+    private View toolbar;
+    private MaterialButton exitButton;
     private View overlay;
     private ImageView overlayIcon;
     private ProgressBar overlayProgress;
@@ -98,6 +100,8 @@ public class MainActivity extends AppCompatActivity {
         updateSystemBarAppearance();
 
         webView = findViewById(R.id.webView);
+        toolbar = findViewById(R.id.toolbar);
+        exitButton = findViewById(R.id.exitButton);
         overlay = findViewById(R.id.overlay);
         overlayIcon = findViewById(R.id.overlayIcon);
         overlayProgress = findViewById(R.id.overlayProgress);
@@ -106,6 +110,8 @@ public class MainActivity extends AppCompatActivity {
         overlayMessage = findViewById(R.id.overlayMessage);
         overlayPrimary = findViewById(R.id.overlayPrimary);
         overlaySecondary = findViewById(R.id.overlaySecondary);
+
+        exitButton.setOnClickListener(view -> exitAndStopServer());
 
         setupLaunchers();
         setupWebView();
@@ -481,6 +487,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void showRunningUi() {
         boolean wasHidden = webView.getVisibility() != View.VISIBLE;
+        toolbar.setVisibility(View.VISIBLE);
         overlay.setVisibility(View.GONE);
         webView.setVisibility(View.VISIBLE);
 
@@ -575,6 +582,7 @@ public class MainActivity extends AppCompatActivity {
     ) {
         webView.setVisibility(View.INVISIBLE);
         pageProgress.setVisibility(View.GONE);
+        toolbar.setVisibility(View.GONE);
         overlay.setVisibility(View.VISIBLE);
 
         overlayIcon.setVisibility(showIcon ? View.VISIBLE : View.GONE);
@@ -604,6 +612,7 @@ public class MainActivity extends AppCompatActivity {
     private void retryFromError() {
         if (ServerStatus.state == ServerStatus.STATE_RUNNING) {
             String url = "http://127.0.0.1:" + ServerStatus.port + "/";
+            toolbar.setVisibility(View.VISIBLE);
             overlay.setVisibility(View.GONE);
             webView.setVisibility(View.VISIBLE);
             loadedUrl = url;
@@ -612,6 +621,16 @@ public class MainActivity extends AppCompatActivity {
         } else {
             startServerIfNeeded();
         }
+    }
+
+    private void exitAndStopServer() {
+        try {
+            Intent stopIntent = new Intent(this, FileServerService.class)
+                    .setAction(FileServerService.ACTION_STOP);
+            startService(stopIntent);
+        } catch (Exception ignored) {
+        }
+        finishAndRemoveTask();
     }
 
     private boolean requestNotificationPermissionIfNeeded() {
