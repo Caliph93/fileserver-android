@@ -28,15 +28,19 @@ adb shell cat /sdcard/window_dump.xml > /tmp/window_dump.xml
 BOUNDS=$(python3 - <<'PY'
 import re
 xml = open('/tmp/window_dump.xml', encoding='utf-8', errors='ignore').read()
-m = re.search(
-    r'resource-id="com\.caliph\.fileserver:id/exitButton"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',
-    xml,
-)
-if not m:
-    m = re.search(r'text="Exit"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
-assert m, 'Exit button not found in UI dump'
-x1, y1, x2, y2 = map(int, m.groups())
-print((x1 + x2) // 2, (y1 + y2) // 2)
+patterns = [
+    r'resource-id="[^"]*exitServerBtn"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',
+    r'content-desc="Exit"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',
+    r'text="Exit"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',
+]
+for pattern in patterns:
+    m = re.search(pattern, xml)
+    if m:
+        x1, y1, x2, y2 = map(int, m.groups())
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+else:
+    raise SystemExit('Exit button not found in UI dump')
 PY
 )
 read -r X Y <<< "$BOUNDS"

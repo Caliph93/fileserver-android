@@ -19,6 +19,7 @@ import android.provider.Settings;
 import android.util.TypedValue;
 import android.view.View;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
@@ -55,9 +56,33 @@ public class MainActivity extends AppCompatActivity {
     private static final String PREFS = "ui_prefs";
     private static final String KEY_ASKED_NOTIFICATION = "asked_notification";
 
+    private static final String EXIT_BUTTON_JS = """
+            (function () {
+                var box = document.querySelector('.serverinfo');
+                if (!box || document.getElementById('exitServerBtn') || !window.FileServerApp) return;
+                var style = document.createElement('style');
+                style.textContent = `
+                    .serverinfo { position: relative; padding-right: 52px; min-height: 48px; box-sizing: border-box; }
+                    .fs-exit-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 34px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--danger); }
+                    .fs-exit-btn:hover { color: var(--danger); background: rgba(255, 77, 77, 0.12); border-color: var(--danger); }
+                    .fs-exit-btn svg { width: 18px; height: 18px; display: block; }
+                `;
+                document.head.appendChild(style);
+                var btn = document.createElement('button');
+                btn.id = 'exitServerBtn';
+                btn.type = 'button';
+                btn.className = 'btn small icon-btn fs-exit-btn';
+                btn.title = 'Exit';
+                btn.setAttribute('aria-label', 'Exit');
+                btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/></svg>';
+                btn.addEventListener('click', function () {
+                    if (window.FileServerApp) window.FileServerApp.exitApp();
+                });
+                box.appendChild(btn);
+            })();
+            """;
+
     private WebView webView;
-    private View toolbar;
-    private MaterialButton exitButton;
     private View overlay;
     private ImageView overlayIcon;
     private ProgressBar overlayProgress;
@@ -100,8 +125,6 @@ public class MainActivity extends AppCompatActivity {
         updateSystemBarAppearance();
 
         webView = findViewById(R.id.webView);
-        toolbar = findViewById(R.id.toolbar);
-        exitButton = findViewById(R.id.exitButton);
         overlay = findViewById(R.id.overlay);
         overlayIcon = findViewById(R.id.overlayIcon);
         overlayProgress = findViewById(R.id.overlayProgress);
@@ -110,8 +133,6 @@ public class MainActivity extends AppCompatActivity {
         overlayMessage = findViewById(R.id.overlayMessage);
         overlayPrimary = findViewById(R.id.overlayPrimary);
         overlaySecondary = findViewById(R.id.overlaySecondary);
-
-        exitButton.setOnClickListener(view -> exitAndStopServer());
 
         setupLaunchers();
         setupWebView();
@@ -189,6 +210,7 @@ public class MainActivity extends AppCompatActivity {
         cookieManager.setAcceptCookie(true);
         cookieManager.setAcceptThirdPartyCookies(webView, false);
 
+        webView.addJavascriptInterface(new AppBridge(), "FileServerApp");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -207,6 +229,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 pageProgress.setVisibility(View.GONE);
+                view.evaluateJavascript(EXIT_BUTTON_JS, null);
             }
 
             @Override
@@ -487,7 +510,6 @@ public class MainActivity extends AppCompatActivity {
 
     private void showRunningUi() {
         boolean wasHidden = webView.getVisibility() != View.VISIBLE;
-        toolbar.setVisibility(View.VISIBLE);
         overlay.setVisibility(View.GONE);
         webView.setVisibility(View.VISIBLE);
 
@@ -582,7 +604,6 @@ public class MainActivity extends AppCompatActivity {
     ) {
         webView.setVisibility(View.INVISIBLE);
         pageProgress.setVisibility(View.GONE);
-        toolbar.setVisibility(View.GONE);
         overlay.setVisibility(View.VISIBLE);
 
         overlayIcon.setVisibility(showIcon ? View.VISIBLE : View.GONE);
@@ -612,7 +633,6 @@ public class MainActivity extends AppCompatActivity {
     private void retryFromError() {
         if (ServerStatus.state == ServerStatus.STATE_RUNNING) {
             String url = "http://127.0.0.1:" + ServerStatus.port + "/";
-            toolbar.setVisibility(View.VISIBLE);
             overlay.setVisibility(View.GONE);
             webView.setVisibility(View.VISIBLE);
             loadedUrl = url;
@@ -620,6 +640,13 @@ public class MainActivity extends AppCompatActivity {
             webView.loadUrl(url);
         } else {
             startServerIfNeeded();
+        }
+    }
+
+    private final class AppBridge {
+        @JavascriptInterface
+        public void exitApp() {
+            runOnUiThread(MainActivity.this::exitAndStopServer);
         }
     }
 
