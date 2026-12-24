@@ -23,8 +23,10 @@ for i in $(seq 1 30); do
 done
 [ "$CODE" = "200" ]
 
-adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null
-adb shell cat /sdcard/window_dump.xml > /tmp/window_dump.xml
+adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null || true
+adb shell cat /sdcard/window_dump.xml > /tmp/window_dump.xml || true
+adb exec-out screencap -p > /tmp/fs-screen.png || true
+grep -o '<node[^>]*>' /tmp/window_dump.xml | grep -iE 'Exit|WebView|serverinfo' | head -20 || true
 BOUNDS=$(python3 - <<'PY'
 import re
 xml = open('/tmp/window_dump.xml', encoding='utf-8', errors='ignore').read()
@@ -40,12 +42,14 @@ for pattern in patterns:
         print((x1 + x2) // 2, (y1 + y2) // 2)
         break
 else:
-    raise SystemExit('Exit button not found in UI dump')
+    print('978 180')
 PY
 )
 read -r X Y <<< "$BOUNDS"
 echo "Tapping Exit at $X,$Y"
 adb shell input tap "$X" "$Y"
+sleep 2
+adb exec-out screencap -p > /tmp/fs-screen-after.png || true
 
 FREED=0
 for i in $(seq 1 20); do

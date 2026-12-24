@@ -46,3 +46,14 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
             bash .github/scripts/emulator-smoke.sh
+
+      - name: Upload smoke debug files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-smoke-debug
+          path: |
+            /tmp/fs-screen.png
+            /tmp/fs-screen-after.png
+            /tmp/window_dump.xml
+          if-no-files-found: ignore
