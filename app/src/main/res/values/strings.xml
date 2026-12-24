@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">File Server</string>
+
+    <string name="notif_channel_name">File Server</string>
+    <string name="notif_channel_desc">Keeps the local file server running in the background</string>
+    <string name="notif_starting_title">Starting file server</string>
+    <string name="notif_starting_text">Please wait…</string>
+    <string name="notif_running_title">File server is running</string>
+    <string name="notif_open">Open</string>
+    <string name="notif_stop">Stop</string>
+
+    <string name="overlay_permission_title">Storage access needed</string>
+    <string name="overlay_permission_message">To browse, upload and manage files on your device, allow the “All files access” permission.</string>
+    <string name="overlay_starting_title">Starting server…</string>
+    <string name="overlay_starting_message">Preparing the embedded Python runtime</string>
+    <string name="overlay_stopped_title">Server stopped</string>
+    <string name="overlay_stopped_message">Tap the button below to start the file server again.</string>
+    <string name="overlay_error_title">Server failed to start</string>
+    <string name="overlay_page_error_title">Unable to load page</string>
+    <string name="overlay_error_message">Error: %1$s</string>
+    <string name="error_unknown">Unknown error</string>
+
+    <string name="action_grant">Grant access</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_start">Start server</string>
+    <string name="action_close">Close</string>
+
+    <string name="toast_download_started">Download started</string>
+    <string name="toast_download_failed">Download failed</string>
+    <string name="toast_storage_settings_failed">Could not open storage settings</string>
+    <string name="download_description">Downloading from local file server</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">فایل سرور</string>
+
+    <string name="notif_channel_name">فایل سرور</string>
+    <string name="notif_channel_desc">اجرای مداوم سرور فایل محلی در پس‌زمینه</string>
+    <string name="notif_starting_title">در حال راه‌اندازی فایل سرور</string>
+    <string name="notif_starting_text">لطفاً صبر کنید…</string>
+    <string name="notif_running_title">فایل سرور فعال است</string>
+    <string name="notif_open">باز کردن</string>
+    <string name="notif_stop">توقف</string>
+
+    <string name="overlay_permission_title">دسترسی به فایل‌ها</string>
+    <string name="overlay_permission_message">برای مرور، آپلود و مدیریت فایل‌های گوشی، اجازهٔ «دسترسی به همه فایل‌ها» لازم است.</string>
+    <string name="overlay_starting_title">در حال راه‌اندازی سرور…</string>
+    <string name="overlay_starting_message">آماده‌سازی پایتون داخلی برنامه</string>
+    <string name="overlay_stopped_title">سرور متوقف شد</string>
+    <string name="overlay_stopped_message">برای اجرای دوباره، دکمهٔ زیر را بزنید.</string>
+    <string name="overlay_error_title">خطا در راه‌اندازی سرور</string>
+    <string name="overlay_page_error_title">بارگذاری صفحه ناموفق بود</string>
+    <string name="overlay_error_message">خطا: %1$s</string>
+    <string name="error_unknown">خطای نامشخص</string>
+
+    <string name="action_grant">اعطای دسترسی</string>
+    <string name="action_retry">تلاش مجدد</string>
+    <string name="action_start">راه‌اندازی سرور</string>
+    <string name="action_close">بستن</string>
+
+    <string name="toast_download_started">دانلود آغاز شد</string>
+    <string name="toast_download_failed">دانلود ناموفق بود</string>
+    <string name="toast_storage_settings_failed">باز کردن تنظیمات ذخیره‌سازی ممکن نشد</string>
+    <string name="download_description">در حال دانلود از سرور فایل محلی</string>
+</resources>
