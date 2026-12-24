@@ -4,14 +4,13 @@ plugins {
 }
 
 def targetAbi = project.findProperty('targetAbi') ?: 'arm64-v8a'
-def appIdSuffix = project.findProperty('appIdSuffix') ?: ''
 
 android {
     namespace 'com.caliph.fileserver'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.caliph.fileserver' + appIdSuffix
+        applicationId 'com.caliph.fileserver'
         minSdk 24
         targetSdk 33
         versionCode 2
